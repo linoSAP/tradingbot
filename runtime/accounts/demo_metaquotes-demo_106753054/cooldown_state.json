@@ -1,0 +1,9 @@
+{
+  "NZDUSD": {
+    "consecutive_sl_count": 0,
+    "last_sl_timestamp": null,
+    "cooldown_until": "2026-06-15T15:25:50.445489+00:00",
+    "last_close_timestamp": "2026-06-15T15:22:50.445489+00:00",
+    "last_close_profit": 3.8
+  }
+}

@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}Configuration - Trading Bot{% endblock %}
+{% block content %}
+<h2><i class="bi bi-gear"></i> Configuration</h2>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-cash-coin"></i> Paramètres de risque
+            </div>
+            <div class="card-body">
+                <form id="risk-form">
+                    <div class="mb-3">
+                        <label class="form-label">Risque par trade (%)</label>
+                        <input type="number" class="form-control" name="risk_per_trade" 
+                               value="{{ strategy.risk_per_trade_percent }}" step="0.1" min="0.1" max="5">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Drawdown journalier max (%)</label>
+                        <input type="number" class="form-control" name="max_daily_drawdown" 
+                               value="{{ strategy.max_daily_drawdown_percent }}" step="0.5" min="1" max="10">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Nombre max de positions</label>
+                        <input type="number" class="form-control" name="max_positions" 
+                               value="{{ strategy.max_positions_total }}" min="1" max="10">
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> Enregistrer
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-shield-lock"></i> Garde-fous
+            </div>
+            <div class="card-body">
+                <form id="safety-form">
+                    <div class="mb-3">
+                        <label class="form-label">Perte journalière max (%)</label>
+                        <input type="number" class="form-control" name="max_daily_loss" 
+                               value="{{ limits.max_daily_loss_percent }}" step="0.5" min="1" max="10">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Perte par trade max (%)</label>
+                        <input type="number" class="form-control" name="max_trade_loss" 
+                               value="{{ limits.max_trade_loss_percent }}" step="0.1" min="0.5" max="5">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Pertes consécutives max</label>
+                        <input type="number" class="form-control" name="max_consecutive_losses" 
+                               value="{{ limits.max_consecutive_losses }}" min="3" max="10">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Drawdown global max (%)</label>
+                        <input type="number" class="form-control" name="max_global_drawdown" 
+                               value="{{ limits.max_global_drawdown_percent }}" step="1" min="5" max="25">
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> Enregistrer
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-clock-history"></i> Fenêtres de trading
+            </div>
+            <div class="card-body">
+                <form id="time-form">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Heure de début (UTC)</label>
+                            <input type="time" class="form-control" name="start_time" 
+                                   value="{{ '%02d:00'|format(strategy.trading_start_hour_utc) }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Heure de fin (UTC)</label>
+                            <input type="time" class="form-control" name="end_time" 
+                                   value="{{ '%02d:00'|format(strategy.trading_end_hour_utc) }}">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> Enregistrer
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('risk-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const formData = new FormData(this);
+    const data = {
+        risk_per_trade_percent: parseFloat(formData.get('risk_per_trade')),
+        max_daily_drawdown_percent: parseFloat(formData.get('max_daily_drawdown')),
+        max_positions_total: parseInt(formData.get('max_positions')),
+    };
+
+    fetch('/api/config/strategy', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Paramètres de risque enregistrés avec succès!');
+        } else {
+            alert('Erreur: ' + data.error);
+        }
+    })
+    .catch(error => alert('Erreur réseau: ' + error));
+});
+
+document.getElementById('safety-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const formData = new FormData(this);
+    const data = {
+        max_daily_loss_percent: parseFloat(formData.get('max_daily_loss')),
+        max_trade_loss_percent: parseFloat(formData.get('max_trade_loss')),
+        max_consecutive_losses: parseInt(formData.get('max_consecutive_losses')),
+        max_global_drawdown_percent: parseFloat(formData.get('max_global_drawdown')),
+    };
+
+    fetch('/api/config/safety', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Configuration enregistrée avec succès!');
+        } else {
+            alert('Erreur: ' + data.error);
+        }
+    })
+    .catch(error => alert('Erreur réseau: ' + error));
+});
+</script>
+{% endblock %}

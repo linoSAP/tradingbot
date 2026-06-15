@@ -1,0 +1,443 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <div class="section-title">Contrôleur XAU/USD</div>
+        <h1 class="page-title">Tableau de bord</h1>
+    </div>
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+        <small class="text-muted me-2">UTC {{ current_time[:19] }}</small>
+        <button class="btn btn-success btn-sm" onclick="controlBot('start')"><i class="bi bi-play-fill"></i> Activer</button>
+        <button class="btn btn-warning btn-sm" onclick="controlBot('stop')"><i class="bi bi-pause-fill"></i> Pause</button>
+        <button class="btn btn-outline-danger btn-sm" onclick="confirmCloseAll()"><i class="bi bi-x-octagon"></i> Fermer tout</button>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-3">
+        <div class="card h-100">
+            <div class="metric-card">
+                <div class="metric-label">État du bot</div>
+                <div class="metric-value" id="metric-bot">
+                    <span class="status-dot {% if state.bot_active %}status-active{% else %}status-inactive{% endif %}"></span>
+                    {% if state.bot_active %}Actif{% else %}Inactif{% endif %}
+                </div>
+                <small class="text-muted" id="metric-mt5">MT5: {% if state.mt5_connected %}connecté{% else %}déconnecté{% endif %}</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card h-100">
+            <div class="metric-card">
+                <div class="metric-label">Mode</div>
+                <div class="metric-value" id="metric-mode">{{ mode_summary.current_mode|upper }}</div>
+                <small class="text-muted">Configuration active</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card h-100">
+            <div class="metric-card">
+                <div class="metric-label">Validation</div>
+                <div class="metric-value" id="metric-phase">{{ validation_summary.phase.phase|upper }}</div>
+                <small class="text-muted" id="metric-phase-days">{{ validation_summary.phase.days_remaining }} jour(s) restant(s)</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card h-100">
+            <div class="metric-card">
+                <div class="metric-label">Equity</div>
+                <div class="metric-value" id="metric-equity">${{ "%.0f"|format(state.account_equity) }}</div>
+                <small class="text-muted" id="metric-profile">Profil capital: chargement</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-activity me-2"></i>Activité temps réel</span>
+                <span class="badge badge-info" id="live-refresh-state">sync</span>
+            </div>
+            <div class="card-body">
+                <div id="live-activity" class="row g-3">
+                    <div class="text-muted">Chargement...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-header"><i class="bi bi-shield-lock me-2"></i>Protections</div>
+            <div class="card-body">
+                {% if guardian_status.is_blocked %}
+                <div class="alert alert-danger mb-3">
+                    <strong>Bot bloqué</strong> - {{ guardian_status.block_reason }}
+                </div>
+                {% else %}
+                <div class="alert alert-success mb-3">Trading autorisé par les garde-fous</div>
+                {% endif %}
+                <div class="row g-3">
+                    <div class="col-6">
+                        <div class="muted-panel">
+                            <div class="metric-label">Perte journalière</div>
+                            <div class="fw-bold">{{ "%.1f"|format(guardian_status.current_state.daily_loss_percent) }}%</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="muted-panel">
+                            <div class="metric-label">Pertes consécutives</div>
+                            <div class="fw-bold">{{ guardian_status.current_state.consecutive_losses }}</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="muted-panel">
+                            <div class="metric-label">Trades aujourd'hui</div>
+                            <div class="fw-bold">{{ guardian_status.current_state.trades_today }}</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="muted-panel">
+                            <div class="metric-label">Trades / heure</div>
+                            <div class="fw-bold">{{ guardian_status.current_state.trades_this_hour }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mt-1">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header"><i class="bi bi-wallet2 me-2"></i>Gestion capital</div>
+            <div class="card-body">
+                <div class="row g-3" id="capital-profile">
+                    <div class="text-muted">Chargement du profil...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-shield-check me-2"></i>Validation SHADOW</span>
+                <button class="btn btn-outline-warning btn-sm" onclick="skipShadowPhase()">Sauter SHADOW</button>
+            </div>
+            <div class="card-body">
+                <div id="validation-panel">
+                    <div class="text-muted">Chargement validation...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mt-1">
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-header"><i class="bi bi-power me-2"></i>Lancement local</div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <button class="btn btn-outline-secondary text-start" onclick="startProcess('mt5linux')">
+                        <i class="bi bi-hdd-network me-2"></i>wine python -m mt5linux
+                    </button>
+                    <button class="btn btn-primary text-start" onclick="startProcess('main')">
+                        <i class="bi bi-cpu me-2"></i>python3 main.py
+                    </button>
+                </div>
+                <div class="table-responsive mt-3">
+                    <table class="table table-sm">
+                        <thead><tr><th>Service</th><th>État</th><th>PID</th></tr></thead>
+                        <tbody id="process-table"><tr><td colspan="3" class="text-muted">Chargement...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header"><i class="bi bi-graph-up me-2"></i>Performance journalière</div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-4">
+                        <div class="muted-panel text-center">
+                            <div class="metric-value">{{ today_summary.count }}</div>
+                            <div class="metric-label">Trades</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="muted-panel text-center">
+                            <div class="metric-value text-success">{{ today_summary.wins }}</div>
+                            <div class="metric-label">Gagnants</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="muted-panel text-center">
+                            <div class="metric-value text-danger">{{ today_summary.losses }}</div>
+                            <div class="metric-label">Perdants</div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="muted-panel text-center">
+                            <div class="metric-value {% if today_summary.profit >= 0 %}text-success{% else %}text-danger{% endif %}">
+                                ${{ "%.2f"|format(today_summary.profit) }}
+                            </div>
+                            <div class="metric-label">Profit du jour</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-terminal me-2"></i>Journal du bot</span>
+        <div class="d-flex align-items-center gap-2">
+            <small class="text-muted" id="log-path">logs/bot.log</small>
+            <button class="btn btn-outline-secondary btn-sm" onclick="refreshLogs(true)"><i class="bi bi-arrow-clockwise"></i></button>
+        </div>
+    </div>
+    <div class="card-body">
+        <div id="log-console" class="log-console">
+            <div class="text-muted">Chargement du journal...</div>
+        </div>
+    </div>
+</div>
+
+<script>
+function escapeHtml(value) {
+    return String(value ?? '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+}
+
+function controlBot(action) {
+    fetch('/api/control', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({action})
+    })
+        .then(r => r.json())
+        .then(data => {
+            if (!data.success) {
+                showToast(data.error || 'Commande refusée', 'danger');
+                return;
+            }
+            showToast(data.message || 'Commande exécutée');
+            refreshAll();
+        })
+        .catch(error => showToast(String(error), 'danger'));
+}
+
+function confirmCloseAll() {
+    if (confirm('Fermer toutes les positions ouvertes ?')) {
+        controlBot('close_all');
+    }
+}
+
+function startProcess(target) {
+    const labels = {
+        mt5linux: 'wine python -m mt5linux',
+        main: 'python3 main.py'
+    };
+    if (!confirm(`Lancer ${labels[target]} depuis le serveur web ?`)) return;
+    fetch('/api/process/start', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({target, confirm: target})
+    })
+        .then(r => r.json())
+        .then(data => {
+            if (!data.success) {
+                showToast(data.error || 'Lancement refusé', 'danger');
+                return;
+            }
+            showToast(`${data.message} pid=${data.pid}`);
+            refreshProcesses();
+            refreshLogs(true);
+        })
+        .catch(error => showToast(String(error), 'danger'));
+}
+
+function skipShadowPhase() {
+    const typed = prompt('Tape SKIP_SHADOW pour passer de SHADOW à MICRO.');
+    if (typed !== 'SKIP_SHADOW') {
+        showToast('Saut annulé: confirmation incorrecte.', 'warning');
+        return;
+    }
+    fetch('/api/validation/skip_shadow', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({confirm: typed, reason: 'Validation SHADOW sautée manuellement'})
+    })
+        .then(r => r.json())
+        .then(data => {
+            if (!data.success) {
+                showToast(data.error || 'Saut refusé', 'danger');
+                return;
+            }
+            showToast(`Phase active: ${data.phase}`);
+            refreshAll();
+        });
+}
+
+function renderCapital(profile) {
+    document.getElementById('metric-profile').textContent = `Profil capital: ${profile.name}`;
+    document.getElementById('capital-profile').innerHTML = `
+        <div class="col-sm-6">
+            <div class="muted-panel">
+                <div class="metric-label">Profil</div>
+                <div class="fw-bold">${escapeHtml(profile.name)}</div>
+                <small class="text-muted">${escapeHtml(profile.description)}</small>
+            </div>
+        </div>
+        <div class="col-sm-6">
+            <div class="muted-panel">
+                <div class="metric-label">Risque effectif</div>
+                <div class="fw-bold">${Number(profile.effective_risk_percent).toFixed(2)}%</div>
+                <small class="text-muted">Config: ${Number(profile.configured_risk_percent).toFixed(2)}%</small>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="muted-panel"><div class="metric-label">Max volume</div><div class="fw-bold">${Number(profile.max_volume).toFixed(2)}</div></div>
+        </div>
+        <div class="col-sm-4">
+            <div class="muted-panel"><div class="metric-label">Max positions</div><div class="fw-bold">${profile.max_positions_total}</div></div>
+        </div>
+        <div class="col-sm-4">
+            <div class="muted-panel"><div class="metric-label">DD jour</div><div class="fw-bold">${Number(profile.daily_drawdown_percent).toFixed(1)}%</div></div>
+        </div>
+    `;
+}
+
+function renderValidation(summary) {
+    const phase = summary.phase || {};
+    const activity = summary.shadow_activity || {};
+    const recent = activity.recent_decisions || [];
+    const rows = recent.slice().reverse().map(item => `
+        <tr>
+            <td>${escapeHtml((item.recorded_at || '').slice(11, 19))}</td>
+            <td>${escapeHtml(item.symbol || '-')}</td>
+            <td>${escapeHtml(item.direction || '-')}</td>
+            <td>${Number(item.score || 0).toFixed(1)}</td>
+            <td>${escapeHtml(item.setup_reason || item.reason || '-')}</td>
+        </tr>
+    `).join('') || '<tr><td colspan="5" class="text-muted">Aucune décision SHADOW enregistrée.</td></tr>';
+
+    document.getElementById('validation-panel').innerHTML = `
+        <div class="row g-3 mb-3">
+            <div class="col-6"><div class="muted-panel"><div class="metric-label">Jours restants</div><div class="fw-bold">${phase.days_remaining ?? 0}</div></div></div>
+            <div class="col-6"><div class="muted-panel"><div class="metric-label">Décisions shadow</div><div class="fw-bold">${activity.decisions_count || 0}</div></div></div>
+            <div class="col-12"><div class="muted-panel"><div class="metric-label">Phase</div><div>${escapeHtml(phase.description || '')}</div></div></div>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-sm">
+                <thead><tr><th>Heure</th><th>Symbole</th><th>Sens</th><th>Score</th><th>Signal</th></tr></thead>
+                <tbody>${rows}</tbody>
+            </table>
+        </div>
+    `;
+}
+
+function refreshStatus() {
+    document.getElementById('live-refresh-state').textContent = 'sync';
+    fetch('/api/status')
+        .then(r => r.json())
+        .then(data => {
+            document.getElementById('metric-bot').innerHTML = `<span class="status-dot ${data.bot_active ? 'status-active' : 'status-inactive'}"></span>${data.bot_active ? 'Actif' : 'Inactif'}`;
+            document.getElementById('metric-mt5').textContent = `MT5: ${data.mt5_connected ? 'connecté' : 'déconnecté'}`;
+            document.getElementById('metric-mode').textContent = String(data.current_mode || '').toUpperCase();
+            document.getElementById('metric-phase').textContent = String(data.validation_phase || '').toUpperCase();
+            document.getElementById('metric-equity').textContent = `$${Number(data.account_equity || 0).toFixed(0)}`;
+            document.getElementById('metric-phase-days').textContent = `${data.validation_summary.phase.days_remaining} jour(s) restant(s)`;
+
+            const spreadRows = Object.entries(data.spread_by_symbol || {})
+                .map(([symbol, spread]) => `<div>${escapeHtml(symbol)}: <strong>${Number(spread).toFixed(1)}</strong> pips</div>`)
+                .join('') || '<div class="text-muted">Aucun spread reçu</div>';
+            const signalRows = Object.entries(data.last_signal_by_symbol || {})
+                .map(([symbol, signal]) => `<div>${escapeHtml(symbol)}: <strong>${escapeHtml(signal)}</strong></div>`)
+                .join('') || '<div class="text-muted">Aucun signal récent</div>';
+            const news = data.news || {};
+            const newsBadge = news.blocked
+                ? `<span class="badge badge-danger">bloqué</span>`
+                : `<span class="badge badge-success">autorisé</span>`;
+            const nextNews = (news.upcoming || []).slice(0, 2)
+                .map(item => `<div>${escapeHtml(item.name)} ${escapeHtml((item.time_utc || '').slice(11, 16))} UTC</div>`)
+                .join('') || '<div class="text-muted">Aucune annonce configurée</div>';
+
+            document.getElementById('live-activity').innerHTML = `
+                <div class="col-md-3"><div class="muted-panel"><div class="metric-label">MT5</div><div><span class="status-dot ${data.mt5_connected ? 'status-active' : 'status-inactive'}"></span>${data.mt5_connected ? 'Connecté' : 'Déconnecté'}</div></div></div>
+                <div class="col-md-3"><div class="muted-panel"><div class="metric-label">Positions</div><div class="fw-bold">${data.open_positions}</div></div></div>
+                <div class="col-md-3"><div class="muted-panel"><div class="metric-label">Dernier scan</div><div>${data.last_scan_at ? escapeHtml(data.last_scan_at.slice(11, 19)) : 'En attente'}</div></div></div>
+                <div class="col-md-3"><div class="muted-panel"><div class="metric-label">PnL jour</div><div class="${data.daily_profit >= 0 ? 'text-success' : 'text-danger'} fw-bold">${Number(data.daily_profit).toFixed(2)}</div></div></div>
+                <div class="col-md-6"><div class="muted-panel"><div class="metric-label">Spreads</div>${spreadRows}</div></div>
+                <div class="col-md-6"><div class="muted-panel"><div class="metric-label">Signaux</div>${signalRows}</div></div>
+                <div class="col-md-12"><div class="muted-panel"><div class="metric-label">News guard</div><div>${newsBadge} ${escapeHtml(news.reason || '')}</div><small>${nextNews}</small></div></div>
+                ${data.last_error ? `<div class="col-12"><div class="alert alert-danger mb-0">${escapeHtml(data.last_error)}</div></div>` : ''}
+            `;
+
+            renderCapital(data.capital_profile || {});
+            renderValidation(data.validation_summary || {});
+            document.getElementById('live-refresh-state').textContent = 'ok';
+        })
+        .catch(() => {
+            document.getElementById('live-refresh-state').textContent = 'erreur';
+        });
+}
+
+function refreshProcesses() {
+    fetch('/api/process/status')
+        .then(r => r.json())
+        .then(data => {
+            const rows = Object.entries(data.processes || {}).map(([key, item]) => `
+                <tr>
+                    <td><div class="fw-bold">${escapeHtml(item.label)}</div><small class="text-muted">${escapeHtml(item.cmd)}</small></td>
+                    <td>${item.running ? '<span class="badge badge-success">actif</span>' : '<span class="badge badge-warning">arrêté</span>'}</td>
+                    <td>${item.pid || '-'}</td>
+                </tr>
+            `).join('');
+            document.getElementById('process-table').innerHTML = rows || '<tr><td colspan="3" class="text-muted">Aucun processus.</td></tr>';
+        });
+}
+
+function refreshLogs(forceScroll = false) {
+    fetch('/api/logs?limit=180')
+        .then(r => r.json())
+        .then(data => {
+            const consoleEl = document.getElementById('log-console');
+            document.getElementById('log-path').textContent = data.path || 'logs/bot.log';
+            const shouldStick = forceScroll || (consoleEl.scrollTop + consoleEl.clientHeight >= consoleEl.scrollHeight - 40);
+            const rows = (data.entries || []).map(entry => {
+                const cls = `log-line log-${entry.level || 'info'}`;
+                return `<div class="${cls}">${escapeHtml(entry.message)}</div>`;
+            }).join('') || '<div class="text-muted">Aucune ligne de log disponible.</div>';
+            consoleEl.innerHTML = rows;
+            if (shouldStick) {
+                consoleEl.scrollTop = consoleEl.scrollHeight;
+            }
+        });
+}
+
+function refreshAll() {
+    refreshStatus();
+    refreshProcesses();
+    refreshLogs();
+}
+
+refreshAll();
+setInterval(refreshStatus, 10000);
+setInterval(refreshProcesses, 5000);
+setInterval(refreshLogs, 3000);
+</script>
+{% endblock %}

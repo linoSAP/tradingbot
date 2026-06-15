@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Bot Trading{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f5f7fa;
+            --panel: #ffffff;
+            --panel-soft: #f9fafb;
+            --ink: #172033;
+            --muted: #687386;
+            --line: #dde3eb;
+            --primary: #0f766e;
+            --primary-dark: #115e59;
+            --blue: #2563eb;
+            --green: #16a34a;
+            --red: #dc2626;
+            --amber: #d97706;
+            --sidebar: #141824;
+            --sidebar-active: #223047;
+            --shadow: 0 10px 28px rgba(23, 32, 51, 0.08);
+            --sidebar-width: 268px;
+            --sidebar-compact: 78px;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            background: var(--bg);
+            color: var(--ink);
+            margin: 0;
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        .layout-sidebar {
+            position: fixed;
+            inset: 0 auto 0 0;
+            width: var(--sidebar-width);
+            background: var(--sidebar);
+            color: #f8fafc;
+            border-right: 1px solid rgba(255,255,255,0.08);
+            transition: width 0.2s ease;
+            z-index: 20;
+        }
+
+        .sidebar-brand {
+            height: 74px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 18px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .brand-mark {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .brand-icon {
+            display: inline-flex;
+            width: 38px;
+            height: 38px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            background: #e8f7f4;
+            color: var(--primary-dark);
+            flex: 0 0 auto;
+        }
+
+        .brand-text {
+            font-weight: 750;
+            line-height: 1.1;
+            white-space: nowrap;
+        }
+
+        .brand-subtitle {
+            display: block;
+            color: #9ca3af;
+            font-size: 0.74rem;
+            font-weight: 500;
+            margin-top: 3px;
+        }
+
+        .sidebar-toggle {
+            width: 34px;
+            height: 34px;
+            border: 1px solid rgba(255,255,255,0.12);
+            background: rgba(255,255,255,0.05);
+            color: #d1d5db;
+            border-radius: 7px;
+        }
+
+        .sidebar-nav {
+            padding: 14px 10px;
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            height: 42px;
+            padding: 0 12px;
+            color: #b8c0cf;
+            text-decoration: none;
+            border-radius: 7px;
+            margin: 4px 0;
+            white-space: nowrap;
+        }
+
+        .sidebar-nav a:hover {
+            background: rgba(255,255,255,0.06);
+            color: #ffffff;
+        }
+
+        .sidebar-nav a.active {
+            background: var(--sidebar-active);
+            color: #ffffff;
+        }
+
+        .sidebar-nav i {
+            width: 22px;
+            text-align: center;
+            font-size: 1.05rem;
+            flex: 0 0 auto;
+        }
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 28px;
+            min-height: 100vh;
+            transition: margin-left 0.2s ease;
+        }
+
+        body.sidebar-collapsed .layout-sidebar {
+            width: var(--sidebar-compact);
+        }
+
+        body.sidebar-collapsed .main-content {
+            margin-left: var(--sidebar-compact);
+        }
+
+        body.sidebar-collapsed .brand-text,
+        body.sidebar-collapsed .nav-label {
+            display: none;
+        }
+
+        body.sidebar-collapsed .sidebar-brand {
+            justify-content: center;
+            padding: 0 10px;
+        }
+
+        body.sidebar-collapsed .sidebar-toggle {
+            position: absolute;
+            right: -16px;
+            background: var(--panel);
+            color: var(--ink);
+            box-shadow: var(--shadow);
+        }
+
+        .page-head {
+            display: flex;
+            justify-content: space-between;
+            gap: 18px;
+            align-items: center;
+            margin-bottom: 22px;
+        }
+
+        .section-title {
+            color: var(--muted);
+            font-size: 0.76rem;
+            font-weight: 750;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .page-title {
+            font-size: 1.55rem;
+            margin: 4px 0 0;
+            font-weight: 760;
+            letter-spacing: 0;
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            box-shadow: none;
+            margin-bottom: 22px;
+        }
+
+        .card-header {
+            background: var(--panel);
+            border-bottom: 1px solid var(--line);
+            padding: 14px 16px;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .metric-card {
+            min-height: 118px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 16px;
+        }
+
+        .metric-value {
+            font-size: 1.45rem;
+            font-weight: 780;
+            color: var(--ink);
+            overflow-wrap: anywhere;
+        }
+
+        .metric-label {
+            color: var(--muted);
+            font-size: 0.76rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .muted-panel {
+            background: var(--panel-soft);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 14px;
+        }
+
+        .status-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        .status-active { background: var(--green); box-shadow: 0 0 0 4px rgba(22,163,74,0.12); }
+        .status-inactive { background: var(--red); box-shadow: 0 0 0 4px rgba(220,38,38,0.10); }
+        .status-warning { background: var(--amber); box-shadow: 0 0 0 4px rgba(217,119,6,0.12); }
+
+        .badge {
+            border-radius: 999px;
+            padding: 5px 10px;
+            font-weight: 650;
+        }
+
+        .badge-success { background: #dcfce7; color: #166534; }
+        .badge-danger { background: #fee2e2; color: #991b1b; }
+        .badge-warning { background: #fef3c7; color: #92400e; }
+        .badge-info { background: #dbeafe; color: #1e40af; }
+
+        .btn {
+            border-radius: 7px;
+            padding: 8px 13px;
+            font-weight: 650;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            border-color: var(--primary-dark);
+        }
+
+        .btn-outline-secondary {
+            border-color: var(--line);
+            color: var(--ink);
+        }
+
+        .alert {
+            border: 1px solid transparent;
+            border-radius: 8px;
+            padding: 12px 14px;
+        }
+
+        .table {
+            margin-bottom: 0;
+            vertical-align: middle;
+        }
+
+        .table th {
+            color: var(--muted);
+            font-size: 0.74rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            font-weight: 750;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .table td {
+            border-color: #edf1f5;
+        }
+
+        .form-control, .form-select {
+            border-radius: 7px;
+            border: 1px solid var(--line);
+            padding: 8px 12px;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(15,118,110,0.12);
+        }
+
+        .log-console {
+            height: 360px;
+            overflow-y: auto;
+            background: #101623;
+            color: #d1d5db;
+            border-radius: 8px;
+            padding: 14px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.81rem;
+            line-height: 1.45;
+        }
+
+        .log-line {
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding: 3px 0;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .log-error { color: #fecaca; }
+        .log-warning { color: #fed7aa; }
+        .log-trade { color: #a7f3d0; }
+
+        .toast-stack {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 1080;
+            display: grid;
+            gap: 8px;
+        }
+
+        .app-toast {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-left: 4px solid var(--primary);
+            box-shadow: var(--shadow);
+            border-radius: 8px;
+            padding: 10px 12px;
+            min-width: 260px;
+            max-width: 380px;
+        }
+
+        .app-toast.danger { border-left-color: var(--red); }
+        .app-toast.warning { border-left-color: var(--amber); }
+
+        @media (max-width: 900px) {
+            .layout-sidebar {
+                position: sticky;
+                top: 0;
+                width: 100%;
+                height: auto;
+            }
+
+            body.sidebar-collapsed .layout-sidebar {
+                width: 100%;
+            }
+
+            .sidebar-brand {
+                height: 62px;
+            }
+
+            .sidebar-nav {
+                display: flex;
+                overflow-x: auto;
+                padding: 8px;
+            }
+
+            .sidebar-nav a {
+                flex: 0 0 auto;
+            }
+
+            body.sidebar-collapsed .brand-text,
+            body.sidebar-collapsed .nav-label {
+                display: inline;
+            }
+
+            .main-content,
+            body.sidebar-collapsed .main-content {
+                margin-left: 0;
+                padding: 18px;
+            }
+
+            .page-head {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <aside class="layout-sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-mark">
+                <span class="brand-icon"><i class="bi bi-cpu"></i></span>
+                <span class="brand-text">Trading Bot<span class="brand-subtitle">XAU/USD Control</span></span>
+            </div>
+            <button class="sidebar-toggle" type="button" onclick="toggleSidebar()" title="Rétracter la navigation">
+                <i class="bi bi-layout-sidebar-inset"></i>
+            </button>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/" class="{% if request.endpoint == 'index' %}active{% endif %}" title="Tableau de bord">
+                <i class="bi bi-speedometer2"></i><span class="nav-label">Tableau de bord</span>
+            </a>
+            <a href="/config" class="{% if request.endpoint == 'config_page' %}active{% endif %}" title="Configuration">
+                <i class="bi bi-gear"></i><span class="nav-label">Configuration</span>
+            </a>
+            <a href="/modes" class="{% if request.endpoint == 'modes_page' %}active{% endif %}" title="Modes">
+                <i class="bi bi-sliders2"></i><span class="nav-label">Modes</span>
+            </a>
+            <a href="/diagnostics" class="{% if request.endpoint == 'diagnostics_page' %}active{% endif %}" title="Diagnostics">
+                <i class="bi bi-graph-up"></i><span class="nav-label">Diagnostics</span>
+            </a>
+            <a href="/validation" class="{% if request.endpoint == 'validation_page' %}active{% endif %}" title="Validation">
+                <i class="bi bi-shield-check"></i><span class="nav-label">Validation</span>
+            </a>
+            <a href="/learning" class="{% if request.endpoint == 'learning_page' %}active{% endif %}" title="Apprentissage">
+                <i class="bi bi-brain"></i><span class="nav-label">Apprentissage</span>
+            </a>
+            <a href="/guardians" class="{% if request.endpoint == 'guardians_page' %}active{% endif %}" title="Sécurité">
+                <i class="bi bi-shield-lock"></i><span class="nav-label">Sécurité</span>
+            </a>
+            <a href="/journal" class="{% if request.endpoint == 'journal_page' %}active{% endif %}" title="Journal">
+                <i class="bi bi-journal-text"></i><span class="nav-label">Journal</span>
+            </a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <div id="toast-stack" class="toast-stack"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function applySidebarState() {
+            const collapsed = localStorage.getItem('sidebarCollapsed') === '1';
+            document.body.classList.toggle('sidebar-collapsed', collapsed);
+        }
+
+        function toggleSidebar() {
+            const collapsed = !document.body.classList.contains('sidebar-collapsed');
+            document.body.classList.toggle('sidebar-collapsed', collapsed);
+            localStorage.setItem('sidebarCollapsed', collapsed ? '1' : '0');
+        }
+
+        function showToast(message, type = 'success') {
+            const stack = document.getElementById('toast-stack');
+            const toast = document.createElement('div');
+            toast.className = `app-toast ${type}`;
+            toast.textContent = message;
+            stack.appendChild(toast);
+            setTimeout(() => toast.remove(), 4200);
+        }
+
+        applySidebarState();
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

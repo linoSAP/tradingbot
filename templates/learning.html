@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Apprentissage - Trading Bot{% endblock %}
+{% block content %}
+<h2><i class="bi bi-brain"></i> Apprentissage automatique</h2>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-sliders"></i> Paramètres actuels
+            </div>
+            <div class="card-body">
+                {% if learning_summary.params %}
+                <table class="table table-sm">
+                    <tr>
+                        <td>Score minimum</td>
+                        <td><strong>{{ "%.0f"|format(learning_summary.params.min_signal_score) }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Ratio risque/récompense</td>
+                        <td><strong>{{ "%.2f"|format(learning_summary.params.risk_reward_ratio) }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Durée max trade</td>
+                        <td><strong>{{ learning_summary.params.max_trade_duration_minutes }} min</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Max trades/heure</td>
+                        <td><strong>{{ learning_summary.params.max_trades_per_hour }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Multiplicateur taille</td>
+                        <td><strong>{{ "%.2f"|format(learning_summary.params.position_size_multiplier) }}x</strong></td>
+                    </tr>
+                </table>
+                {% else %}
+                <p class="text-muted">Pas de paramètres disponibles</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-graph-up"></i> Performance récente
+            </div>
+            <div class="card-body">
+                {% if learning_summary.recent_performance %}
+                <table class="table table-sm">
+                    <tr>
+                        <td>Jours analysés</td>
+                        <td><strong>{{ learning_summary.recent_performance.days_analyzed }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Total trades</td>
+                        <td><strong>{{ learning_summary.recent_performance.total_trades }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Win rate</td>
+                        <td><strong>{{ "%.1f"|format(learning_summary.recent_performance.win_rate * 100) }}%</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Profit total</td>
+                        <td><strong>{{ "%.2f"|format(learning_summary.recent_performance.total_profit) }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Moyenne trades/jour</td>
+                        <td><strong>{{ learning_summary.recent_performance.avg_trades_per_day }}</strong></td>
+                    </tr>
+                </table>
+                {% else %}
+                <p class="text-muted">Pas assez de données</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if learning_summary.last_adjustment and learning_summary.last_adjustment.date %}
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-clock-history"></i> Dernier ajustement
+            </div>
+            <div class="card-body">
+                <p><strong>Date:</strong> {{ learning_summary.last_adjustment.date }}</p>
+                <p><strong>Raison:</strong> {{ learning_summary.last_adjustment.reason }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="row mt-4">
+    <div class="col-12">
+        <button class="btn btn-primary" onclick="triggerAdjustment()">
+            <i class="bi bi-arrow-repeat"></i> Déclencher ajustement manuel
+        </button>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function triggerAdjustment() {
+    fetch('/api/learning/adjust', {method: 'POST'})
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            if (data.adjustments.length > 0) {
+                alert('Ajustements effectués:\n' + data.adjustments.join('\n'));
+            } else {
+                alert('Aucun ajustement nécessaire');
+            }
+            location.reload();
+        }
+    });
+}
+</script>
+{% endblock %}

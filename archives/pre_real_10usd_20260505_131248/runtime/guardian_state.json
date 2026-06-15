@@ -1,0 +1,113 @@
+{
+  "limits": {
+    "max_daily_loss_percent": 3.0,
+    "max_trade_loss_percent": 1.0,
+    "max_consecutive_losses": 5,
+    "max_spread_pips_fx": 3.0,
+    "max_spread_pips_gold": 50.0,
+    "max_volatility_atr_multiplier": 3.0,
+    "max_global_drawdown_percent": 10.0,
+    "max_trades_per_hour": 10,
+    "auto_pause_minutes": 60
+  },
+  "state": {
+    "is_blocked": true,
+    "block_reason": "daily_loss_limit",
+    "blocked_at": "2026-05-05T12:44:45.761703+00:00",
+    "blocked_until": "2026-05-05T13:44:45.761704+00:00",
+    "daily_loss": 119394.78,
+    "daily_loss_percent": 100.0,
+    "consecutive_losses": 0,
+    "trades_today": 0,
+    "day_start_balance": 119394.78,
+    "day_start_date": "2026-05-05",
+    "global_peak_balance": 119394.78,
+    "current_balance": 0.0,
+    "block_history": [
+      {
+        "timestamp": "2026-05-03T14:42:03.090860+00:00",
+        "reason": "daily_loss_limit",
+        "message": "Perte journali\u00e8re: 100.00% >= 3.0%",
+        "blocked_until": "2026-05-03T15:42:03.090866+00:00"
+      },
+      {
+        "timestamp": "2026-05-03T14:43:49.651650+00:00",
+        "reason": "daily_loss_limit",
+        "message": "Perte journali\u00e8re: 100.00% >= 3.0%",
+        "blocked_until": "2026-05-03T15:43:49.651652+00:00"
+      },
+      {
+        "timestamp": "2026-05-03T15:44:05.044536+00:00",
+        "reason": "daily_loss_limit",
+        "message": "Perte journali\u00e8re: 100.00% >= 3.0%",
+        "blocked_until": "2026-05-03T16:44:05.044542+00:00"
+      },
+      {
+        "timestamp": "2026-05-03T16:44:56.950372+00:00",
+        "reason": "daily_loss_limit",
+        "message": "Perte journali\u00e8re: 100.00% >= 3.0%",
+        "blocked_until": "2026-05-03T17:44:56.950376+00:00"
+      },
+      {
+        "timestamp": "2026-05-03T17:45:13.187288+00:00",
+        "reason": "daily_loss_limit",
+        "message": "Perte journali\u00e8re: 100.00% >= 3.0%",
+        "blocked_until": "2026-05-03T18:45:13.187290+00:00"
+      },
+      {
+        "timestamp": "2026-05-03T20:36:34.329015+00:00",
+        "reason": "daily_loss_limit",
+        "message": "Perte journali\u00e8re: 100.00% >= 3.0%",
+        "blocked_until": "2026-05-03T21:36:34.329017+00:00"
+      },
+      {
+        "timestamp": "2026-05-04T15:20:43.742647+00:00",
+        "reason": "max_trades_per_hour",
+        "message": "Trades/heure: 10 >= 10",
+        "blocked_until": "2026-05-04T16:20:43.742650+00:00"
+      },
+      {
+        "timestamp": "2026-05-04T16:21:27.468509+00:00",
+        "reason": "max_trades_per_hour",
+        "message": "Trades/heure: 24 >= 10",
+        "blocked_until": "2026-05-04T17:21:27.468512+00:00"
+      },
+      {
+        "timestamp": "2026-05-04T21:06:06.788887+00:00",
+        "reason": "max_trades_per_hour",
+        "message": "Trades/heure: 24 >= 10",
+        "blocked_until": "2026-05-04T22:06:06.788890+00:00"
+      },
+      {
+        "timestamp": "2026-05-04T22:06:40.259524+00:00",
+        "reason": "max_trades_per_hour",
+        "message": "Trades/heure: 25 >= 10",
+        "blocked_until": "2026-05-04T23:06:40.259525+00:00"
+      },
+      {
+        "timestamp": "2026-05-05T07:34:49.220130+00:00",
+        "reason": "max_trades_per_hour",
+        "message": "Trades/heure: 25 >= 10",
+        "blocked_until": "2026-05-05T08:34:49.220132+00:00"
+      },
+      {
+        "timestamp": "2026-05-05T10:42:16.091786+00:00",
+        "reason": "daily_loss_limit",
+        "message": "Perte journali\u00e8re: 100.00% >= 3.0%",
+        "blocked_until": "2026-05-05T11:42:16.091787+00:00"
+      },
+      {
+        "timestamp": "2026-05-05T11:42:53.625104+00:00",
+        "reason": "daily_loss_limit",
+        "message": "Perte journali\u00e8re: 100.00% >= 3.0%",
+        "blocked_until": "2026-05-05T12:42:53.625105+00:00"
+      },
+      {
+        "timestamp": "2026-05-05T12:44:45.761703+00:00",
+        "reason": "daily_loss_limit",
+        "message": "Perte journali\u00e8re: 100.00% >= 3.0%",
+        "blocked_until": "2026-05-05T13:44:45.761704+00:00"
+      }
+    ]
+  }
+}

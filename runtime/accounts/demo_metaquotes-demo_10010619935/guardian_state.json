@@ -1,0 +1,28 @@
+{
+  "limits": {
+    "max_daily_loss_percent": 3.0,
+    "max_trade_loss_percent": 1.0,
+    "max_consecutive_losses": 5,
+    "max_spread_pips_fx": 3.0,
+    "max_spread_pips_gold": 50.0,
+    "max_volatility_atr_multiplier": 3.0,
+    "max_global_drawdown_percent": 10.0,
+    "max_trades_per_hour": 5,
+    "auto_pause_minutes": 60
+  },
+  "state": {
+    "is_blocked": false,
+    "block_reason": null,
+    "blocked_at": null,
+    "blocked_until": null,
+    "daily_loss": 0.0,
+    "daily_loss_percent": 0.0,
+    "consecutive_losses": 1,
+    "trades_today": 0,
+    "day_start_balance": 119395.83,
+    "day_start_date": "2026-05-07",
+    "global_peak_balance": 119440.43,
+    "current_balance": 119395.83,
+    "block_history": []
+  }
+}

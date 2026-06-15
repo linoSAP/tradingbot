@@ -1,0 +1,59 @@
+{
+  "limits": {
+    "max_daily_loss_percent": 3.0,
+    "max_trade_loss_percent": 1.0,
+    "max_consecutive_losses": 5,
+    "max_spread_pips_fx": 3.0,
+    "max_spread_pips_gold": 50.0,
+    "max_volatility_atr_multiplier": 3.0,
+    "max_global_drawdown_percent": 10.0,
+    "max_weekly_drawdown_percent": 8.0,
+    "max_monthly_drawdown_percent": 15.0,
+    "max_trades_per_hour": 5,
+    "auto_pause_minutes": 60
+  },
+  "state": {
+    "is_blocked": true,
+    "block_reason": "global_drawdown",
+    "blocked_at": "2026-06-15T15:22:50.005862+00:00",
+    "blocked_until": "2026-06-15T16:22:50.005863+00:00",
+    "daily_loss": 0.0,
+    "daily_loss_percent": 0.0,
+    "consecutive_losses": 0,
+    "trades_today": 1,
+    "day_start_balance": 350.81,
+    "day_start_date": "2026-06-15",
+    "week_start_balance": 0.0,
+    "week_start_date": "",
+    "month_start_balance": 0.0,
+    "month_start_date": "",
+    "global_peak_balance": 3000.33,
+    "current_balance": 354.85,
+    "block_history": [
+      {
+        "timestamp": "2026-05-07T21:15:50.024915+00:00",
+        "reason": "max_trades_per_hour",
+        "message": "Trades/heure: 5 >= 5",
+        "blocked_until": "2026-05-07T22:15:50.024917+00:00"
+      },
+      {
+        "timestamp": "2026-05-11T11:23:42.330177+00:00",
+        "reason": "consecutive_losses",
+        "message": "Pertes cons\u00e9cutives: 5 >= 5",
+        "blocked_until": "2026-05-11T12:23:42.330180+00:00"
+      },
+      {
+        "timestamp": "2026-05-11T12:24:13.442447+00:00",
+        "reason": "consecutive_losses",
+        "message": "Pertes cons\u00e9cutives: 5 >= 5",
+        "blocked_until": "2026-05-11T13:24:13.442448+00:00"
+      },
+      {
+        "timestamp": "2026-06-15T15:22:50.005862+00:00",
+        "reason": "global_drawdown",
+        "message": "Drawdown global: 88.17% >= 10.0%",
+        "blocked_until": "2026-06-15T16:22:50.005863+00:00"
+      }
+    ]
+  }
+}

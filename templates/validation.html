@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}Validation progressive - Trading Bot{% endblock %}
+{% block content %}
+<h2><i class="bi bi-shield-check"></i> Validation progressive</h2>
+
+<div class="alert alert-info">
+    <strong>Phase actuelle:</strong> {{ validation_summary.phase.phase|upper }}
+    {% if validation_summary.phase.days_remaining > 0 %}
+    - {{ validation_summary.phase.days_remaining }} jours restants
+    {% endif %}
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">Progression</div>
+            <div class="card-body">
+                <div class="progress mb-3" style="height: 30px;">
+                    {% set progress = 0 %}
+                    {% if validation_summary.phase.phase == 'shadow' %}{% set progress = 25 %}
+                    {% elif validation_summary.phase.phase == 'micro' %}{% set progress = 50 %}
+                    {% elif validation_summary.phase.phase == 'ramp_up' %}{% set progress = 75 %}
+                    {% elif validation_summary.phase.phase == 'full' %}{% set progress = 100 %}
+                    {% endif %}
+                    <div class="progress-bar" role="progressbar" style="width: {{ progress }}%">
+                        {{ progress }}%
+                    </div>
+                </div>
+                <ul class="list-unstyled">
+                    <li class="{% if validation_summary.phase.phase == 'shadow' %}fw-bold{% endif %}">
+                        1. Shadow (mode ombre)
+                    </li>
+                    <li class="{% if validation_summary.phase.phase == 'micro' %}fw-bold{% endif %}">
+                        2. Micro trades
+                    </li>
+                    <li class="{% if validation_summary.phase.phase == 'ramp_up' %}fw-bold{% endif %}">
+                        3. Ramp up
+                    </li>
+                    <li class="{% if validation_summary.phase.phase == 'full' %}fw-bold{% endif %}">
+                        4. Full trading
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">Statistiques de phase</div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tr>
+                        <td>Jours écoulés</td>
+                        <td>{{ validation_summary.phase.days_elapsed }}</td>
+                    </tr>
+                    <tr>
+                        <td>Trades effectués</td>
+                        <td>{{ validation_summary.phase.trades_count }}</td>
+                    </tr>
+                    <tr>
+                        <td>Trades requis</td>
+                        <td>{{ validation_summary.phase.min_trades_required }}</td>
+                    </tr>
+                    <tr>
+                        <td>Multiplicateur taille</td>
+                        <td>{{ "%.1f"|format(validation_summary.phase.max_position_size_multiplier) }}x</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">Comparaison performances</div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tr>
+                        <td>Profit Factor Démo</td>
+                        <td>{{ "%.2f"|format(validation_summary.performances.demo_profit_factor) }}</td>
+                    </tr>
+                    <tr>
+                        <td>Profit Factor Shadow</td>
+                        <td>{{ "%.2f"|format(validation_summary.performances.shadow_profit_factor) }}</td>
+                    </tr>
+                    <tr>
+                        <td>Profit Factor Réel</td>
+                        <td>{{ "%.2f"|format(validation_summary.performances.real_profit_factor) }}</td>
+                    </tr>
+                    <tr>
+                        <td>Écart Demo/Shadow</td>
+                        <td>{{ "%.1f"|format(validation_summary.performances.deviation_demo_shadow * 100) }}%</td>
+                    </tr>
+                    <tr>
+                        <td>Écart Demo/Réel</td>
+                        <td>{{ "%.1f"|format(validation_summary.performances.deviation_demo_real * 100) }}%</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if validation_summary.warnings %}
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle"></i>
+            <strong>Avertissements:</strong>
+            <ul>
+                {% for warning in validation_summary.warnings %}
+                <li>{{ warning }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if validation_summary.phase.can_advance %}
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="alert alert-success">
+            <i class="bi bi-check-circle"></i>
+            La phase suivante est disponible!
+            <button class="btn btn-sm btn-success ms-3" onclick="advancePhase()">
+                Passer à la phase suivante
+            </button>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function advancePhase() {
+    const phases = ['shadow', 'micro', 'ramp_up', 'full'];
+    const current = '{{ validation_summary.phase.phase }}';
+    const idx = phases.indexOf(current);
+    if (idx < phases.length - 1) {
+        const next = phases[idx + 1];
+        fetch('/api/validation/phase', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({phase: next})
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            }
+        });
+    }
+}
+</script>
+{% endblock %}

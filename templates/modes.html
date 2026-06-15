@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% block title %}Modes de trading - Trading Bot{% endblock %}
+{% block content %}
+<h2><i class="bi bi-sliders"></i> Modes de trading</h2>
+
+<div class="alert alert-info">
+    <i class="bi bi-info-circle"></i>
+    Mode actuel: <strong>{{ mode_summary.current_mode|upper }}</strong>
+    {% if mode_summary.last_change %}
+    - Changé le: {{ mode_summary.last_change }}
+    {% endif %}
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card {% if mode_summary.current_mode == 'normal' %}border-primary{% endif %}">
+            <div class="card-header">
+                <strong>Normal</strong>
+                {% if mode_summary.current_mode == 'normal' %}
+                <span class="badge bg-primary float-end">Actif</span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                <p>Mode standard, équilibré</p>
+                <ul class="list-unstyled">
+                    <li><small>Score min: x1.0</small></li>
+                    <li><small>Taille: x1.0</small></li>
+                    <li><small>Max positions: 2</small></li>
+                </ul>
+                <button class="btn btn-sm btn-outline-primary" onclick="setMode('normal')">
+                    Activer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card {% if mode_summary.current_mode == 'prudent' %}border-success{% endif %}">
+            <div class="card-header">
+                <strong>Prudent</strong>
+                {% if mode_summary.current_mode == 'prudent' %}
+                <span class="badge bg-success float-end">Actif</span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                <p>Réduction des risques, entrées sélectives</p>
+                <ul class="list-unstyled">
+                    <li><small>Score min: x1.3</small></li>
+                    <li><small>Taille: x0.5</small></li>
+                    <li><small>Max positions: 1</small></li>
+                </ul>
+                <button class="btn btn-sm btn-outline-success" onclick="setMode('prudent')">
+                    Activer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card {% if mode_summary.current_mode == 'offensif' %}border-danger{% endif %}">
+            <div class="card-header">
+                <strong>Offensif</strong>
+                {% if mode_summary.current_mode == 'offensif' %}
+                <span class="badge bg-danger float-end">Actif</span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                <p>Positions plus grandes, objectifs plus larges</p>
+                <ul class="list-unstyled">
+                    <li><small>Score min: x0.85</small></li>
+                    <li><small>Taille: x1.5</small></li>
+                    <li><small>Max positions: 3</small></li>
+                </ul>
+                <button class="btn btn-sm btn-outline-danger" onclick="setMode('offensif')">
+                    Activer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card {% if mode_summary.current_mode == 'passif' %}border-secondary{% endif %}">
+            <div class="card-header">
+                <strong>Passif</strong>
+                {% if mode_summary.current_mode == 'passif' %}
+                <span class="badge bg-secondary float-end">Actif</span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                <p>Seulement les signaux très forts</p>
+                <ul class="list-unstyled">
+                    <li><small>Score min: x1.5</small></li>
+                    <li><small>Taille: x0.8</small></li>
+                    <li><small>Max positions: 1</small></li>
+                </ul>
+                <button class="btn btn-sm btn-outline-secondary" onclick="setMode('passif')">
+                    Activer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card {% if mode_summary.current_mode == 'micro' %}border-info{% endif %}">
+            <div class="card-header">
+                <strong>Micro</strong>
+                {% if mode_summary.current_mode == 'micro' %}
+                <span class="badge bg-info float-end">Actif</span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                <p>Très petites positions, très court terme</p>
+                <ul class="list-unstyled">
+                    <li><small>Score min: x1.1</small></li>
+                    <li><small>Taille: x0.2</small></li>
+                    <li><small>Max positions: 3</small></li>
+                </ul>
+                <button class="btn btn-sm btn-outline-info" onclick="setMode('micro')">
+                    Activer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card {% if mode_summary.current_mode == 'adaptatif' %}border-warning{% endif %}">
+            <div class="card-header">
+                <strong>Adaptatif</strong>
+                {% if mode_summary.current_mode == 'adaptatif' %}
+                <span class="badge bg-warning text-dark float-end">Actif</span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                <p>Ajustement continu selon la volatilité</p>
+                <ul class="list-unstyled">
+                    <li><small>Paramètres dynamiques</small></li>
+                    <li><small>Adaptation automatique</small></li>
+                </ul>
+                <button class="btn btn-sm btn-outline-warning" onclick="setMode('adaptatif')">
+                    Activer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-bar-chart"></i> Performance par mode
+            </div>
+            <div class="card-body">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Mode</th>
+                            <th>Trades</th>
+                            <th>Win Rate</th>
+                            <th>P&L Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for mode_name, perf in mode_summary.performances.items() %}
+                        <tr>
+                            <td><strong>{{ mode_name|upper }}</strong></td>
+                            <td>{{ perf.trades }}</td>
+                            <td>
+                                {% if perf.trades > 0 %}
+                                {{ "%.1f"|format(perf.wins / perf.trades * 100) }}%
+                                {% else %}
+                                -
+                                {% endif %}
+                            </td>
+                            <td class="{% if perf.total_pnl >= 0 %}text-success{% else %}text-danger{% endif %}">
+                                {{ "%.2f"|format(perf.total_pnl) }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function setMode(mode) {
+    fetch('/api/mode', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({mode: mode, reason: 'Changement manuel via interface web'})
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        }
+    });
+}
+</script>
+{% endblock %}

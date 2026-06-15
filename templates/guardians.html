@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+{% block title %}Garde-fous - Trading Bot{% endblock %}
+{% block content %}
+<h2><i class="bi bi-shield-lock"></i> Garde-fous</h2>
+
+{% if guardian_status.is_blocked %}
+<div class="alert alert-danger">
+    <h4><i class="bi bi-exclamation-triangle"></i> BOT BLOQUÉ</h4>
+    <p><strong>Raison:</strong> {{ guardian_status.block_reason }}</p>
+    {% if guardian_status.blocked_until %}
+    <p><strong>Déblocage automatique:</strong> {{ guardian_status.blocked_until }}</p>
+    {% endif %}
+    <button class="btn btn-danger btn-sm" onclick="emergencyStop()">
+        <i class="bi bi-stop-circle"></i> Prolonger le blocage
+    </button>
+    <button class="btn btn-success btn-sm" onclick="unblock()">
+        <i class="bi bi-unlock"></i> Débloquer manuellement
+    </button>
+</div>
+{% else %}
+<div class="alert alert-success">
+    <i class="bi bi-check-circle"></i> Trading autorisé - Tous les garde-fous sont verts
+</div>
+{% endif %}
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-speedometer"></i> État actuel
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tr>
+                        <td>Perte journalière</td>
+                        <td>
+                            <div class="progress" style="height: 20px;">
+                                {% set raw_percent = guardian_status.current_state.daily_loss_percent / limits.max_daily_loss_percent * 100 %}
+                                {% set dd_percent = [raw_percent, 100]|min %}
+                                <div class="progress-bar {% if dd_percent > 80 %}bg-danger{% elif dd_percent > 50 %}bg-warning{% else %}bg-success{% endif %}" 
+                                     style="width: {{ dd_percent|int }}%">
+                                    {{ "%.1f"|format(guardian_status.current_state.daily_loss_percent) }}% / {{ limits.max_daily_loss_percent }}%
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Pertes consécutives</td>
+                        <td>{{ guardian_status.current_state.consecutive_losses }} / {{ limits.max_consecutive_losses }}</td>
+                    </tr>
+                    <tr>
+                        <td>Trades aujourd'hui</td>
+                        <td>{{ guardian_status.current_state.trades_today }}</td>
+                    </tr>
+                    <tr>
+                        <td>Trades cette heure</td>
+                        <td>{{ guardian_status.current_state.trades_this_hour }} / {{ limits.max_trades_per_hour }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-wallet2"></i> Capital
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tr>
+                        <td>Balance actuelle</td>
+                        <td><strong>${{ "%.2f"|format(guardian_status.current_state.current_balance) }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Balance début jour</td>
+                        <td>${{ "%.2f"|format(guardian_status.current_state.day_start_balance) }}</td>
+                    </tr>
+                    <tr>
+                        <td>Peak historique</td>
+                        <td>${{ "%.2f"|format(guardian_status.current_state.global_peak_balance) }}</td>
+                    </tr>
+                    <tr>
+                        <td>Perte journalière</td>
+                        <td class="{% if guardian_status.current_state.daily_loss > 0 %}text-danger{% else %}text-success{% endif %}">
+                            -${{ "%.2f"|format(guardian_status.current_state.daily_loss) }}
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-list-check"></i> Limites configurées
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <ul class="list-group">
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Perte journalière max
+                                <span class="badge bg-primary rounded-pill">{{ limits.max_daily_loss_percent }}%</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Perte par trade max
+                                <span class="badge bg-primary rounded-pill">{{ limits.max_trade_loss_percent }}%</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Pertes consécutives max
+                                <span class="badge bg-primary rounded-pill">{{ limits.max_consecutive_losses }}</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <ul class="list-group">
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Spread max (FX)
+                                <span class="badge bg-primary rounded-pill">{{ limits.max_spread_pips_fx }} pips</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Spread max (Gold)
+                                <span class="badge bg-primary rounded-pill">{{ limits.max_spread_pips_gold }} pips</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Volatilité max
+                                <span class="badge bg-primary rounded-pill">{{ limits.max_volatility_atr_multiplier }}x</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <ul class="list-group">
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Drawdown global max
+                                <span class="badge bg-danger rounded-pill">{{ limits.max_global_drawdown_percent }}%</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Max trades/heure
+                                <span class="badge bg-primary rounded-pill">{{ limits.max_trades_per_hour }}</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if guardian_status.recent_blocks %}
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-clock-history"></i> Historique des blocages
+            </div>
+            <div class="card-body">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Raison</th>
+                            <th>Message</th>
+                            <th>Déblocage</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for block in guardian_status.recent_blocks|reverse %}
+                        <tr>
+                            <td>{{ block.timestamp }}</td>
+                            <td>{{ block.reason }}</td>
+                            <td>{{ block.message }}</td>
+                            <td>{{ block.blocked_until }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function unblock() {
+    if (confirm('Êtes-vous sûr de vouloir débloquer le bot?')) {
+        fetch('/api/guardian/unblock', {method: 'POST'})
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            }
+        });
+    }
+}
+
+function emergencyStop() {
+    const reason = prompt('Raison de l'arrêt d'urgence:');
+    if (reason) {
+        fetch('/api/guardian/emergency_stop', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({reason: reason})
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            }
+        });
+    }
+}
+</script>
+{% endblock %}

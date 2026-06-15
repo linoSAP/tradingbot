@@ -1,0 +1,27 @@
+{
+  "params": {
+    "min_signal_score": 118.0,
+    "risk_reward_ratio": 1.4,
+    "max_trade_duration_minutes": 30,
+    "max_trades_per_hour": 5,
+    "entry_confidence_threshold": 0.6,
+    "position_size_multiplier": 1.0,
+    "last_adjustment_date": null,
+    "adjustment_reason": ""
+  },
+  "daily_stats": {
+    "2026-05-07": {
+      "date": "2026-05-07",
+      "trades_count": 9,
+      "wins": 1,
+      "losses": 7,
+      "total_profit": -13.040000000000001,
+      "avg_win": 5.76,
+      "avg_loss": 2.69,
+      "win_rate": 0.1111,
+      "profit_factor": 0.31,
+      "max_drawdown": 13.04,
+      "avg_trade_duration_minutes": 184.9
+    }
+  }
+}

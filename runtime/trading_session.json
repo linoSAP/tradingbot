@@ -1,0 +1,8 @@
+{
+  "label": "real_10usd_test",
+  "started_at_utc": "2026-05-05T13:12:48.597200+00:00",
+  "initial_balance": 10.0,
+  "initial_equity": 10.0,
+  "source": "manual_reset_after_demo_to_real_switch",
+  "archive": "archives/pre_real_10usd_20260505_131248"
+}

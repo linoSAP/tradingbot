@@ -1,0 +1,5 @@
+{
+  "risk_per_trade_percent": 0.4,
+  "max_daily_drawdown_percent": 3.0,
+  "max_positions_total": 10
+}
